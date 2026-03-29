@@ -372,6 +372,23 @@ p {
   color: var(--accent-blue);
 }
 
+.phase-learning-box {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(29, 42, 53, 0.08);
+}
+
+.phase-learning-box h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.phase-learning-box p {
+  color: var(--muted);
+}
+
 .progress-visual {
   display: grid;
   gap: 12px;
@@ -568,6 +585,9 @@ p {
 .historical-box,
 .feedback-box,
 .delta-box,
+.knowledge-box,
+.perspective-box,
+.misconception-box,
 .overview-card,
 .glossary-card,
 .teacher-card,
@@ -589,8 +609,20 @@ p {
   background: rgba(90, 122, 79, 0.08);
 }
 
+.knowledge-box {
+  background: rgba(45, 95, 135, 0.08);
+}
+
 .delta-box {
   background: rgba(185, 136, 45, 0.08);
+}
+
+.perspective-box {
+  background: rgba(88, 103, 118, 0.08);
+}
+
+.misconception-box {
+  background: rgba(157, 63, 44, 0.08);
 }
 
 .question-box h4,
@@ -598,6 +630,9 @@ p {
 .historical-box h4,
 .feedback-box h4,
 .delta-box h4,
+.knowledge-box h4,
+.perspective-box h4,
+.misconception-box h4,
 .overview-card h4,
 .teacher-card h4,
 .result-card h4 {
@@ -606,6 +641,8 @@ p {
 
 .options-list,
 .delta-list,
+.perspective-grid,
+.reflection-list,
 .glossary-grid,
 .overview-grid,
 .teacher-grid,
@@ -643,6 +680,24 @@ p {
 
 .delta-list {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.perspective-grid,
+.reflection-list {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.perspective-item,
+.reflection-item {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.perspective-item h5,
+.reflection-item h5 {
+  margin: 0 0 8px;
+  font-size: 1rem;
 }
 
 .delta-item {

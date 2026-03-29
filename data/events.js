@@ -1,7 +1,7 @@
 // Historische Ereignisdaten für das Zeitstrahl-Strategiespiel 1945-1949.
 // Jedes Objekt enthält die Pflichtfelder der Aufgabenstellung und erweitert
 // diese um Spieloptionen, Rückmeldungen und Auswirkungen auf die Spielwerte.
-window.GAME_EVENTS = [
+const BASE_EVENTS = [
   {
     id: "yalta",
     title: "Konferenz von Jalta",
@@ -854,3 +854,610 @@ window.GAME_EVENTS = [
     ]
   }
 ];
+
+const EVENT_ENRICHMENTS = {
+  yalta: {
+    knowledgeQuestion: {
+      prompt:
+        "Welche Aussage beschreibt ein zentrales Problem der Beschlüsse von Jalta historisch am besten?",
+      options: [
+        {
+          text: "Viele Vereinbarungen blieben bewusst allgemein formuliert und liessen Raum für unterschiedliche Auslegungen.",
+          correct: true,
+          explanation:
+            "Genau darin lag ein Kernproblem: Die Siegermächte einigten sich auf Grundsätze, aber nicht auf alle konkreten Umsetzungen. Diese Unklarheit trug später zum Konflikt bei."
+        },
+        {
+          text: "In Jalta wurde bereits verbindlich die Gründung von BRD und DDR beschlossen.",
+          correct: false,
+          explanation:
+            "Das ist falsch. 1945 ging es noch um gemeinsame Besatzung und Nachkriegsordnung, nicht um zwei deutsche Staaten."
+        },
+        {
+          text: "Die Konferenz beendete alle Streitfragen über Polen, Reparationen und Besatzungszonen vollständig.",
+          correct: false,
+          explanation:
+            "Gerade diese Fragen blieben umstritten. Jalta löste Konflikte nicht endgültig, sondern verschob einige von ihnen."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Kooperation mit Moskau erscheint noch möglich, solange gemeinsame Sicherheitsinteressen betont und demokratische Verfahren in Europa zugesichert werden."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die Sowjetunion denkt vor allem in Sicherheitszonen. Nach den Kriegserfahrungen soll Osteuropa einen erneuten Angriff aus dem Westen erschweren."
+      },
+      {
+        label: "London",
+        text:
+          "Grossbritannien versucht, den Ausgleich zwischen Machtblöcken zu erhalten und zugleich eine zu starke sowjetische Ausdehnung zu begrenzen."
+      }
+    ],
+    misconception: {
+      claim: "War der Kalte Krieg 1945 schon unvermeidlich?",
+      clarification:
+        "Nein. In Jalta existierte noch eine reale, wenn auch fragile Kooperationsbasis. Der spätere Kalte Krieg entstand nicht aus einem einzigen Beschluss, sondern aus wachsenden Interessengegensätzen, Sicherheitsängsten und wechselseitigem Misstrauen."
+    }
+  },
+  "germany-surrender": {
+    knowledgeQuestion: {
+      prompt:
+        "Welche Leitidee prägte die alliierte Besatzungspolitik nach der Kapitulation besonders?",
+      options: [
+        {
+          text: "Deutschland sollte entmilitarisiert, entnazifiziert und politisch neu geordnet werden.",
+          correct: true,
+          explanation:
+            "Das gehört zum Kern der alliierten Besatzungspolitik. Sicherheit und politische Neuordnung standen 1945 klar im Vordergrund."
+        },
+        {
+          text: "Deutschland erhielt sofort wieder volle staatliche Souveränität.",
+          correct: false,
+          explanation:
+            "Das ist unzutreffend. Nach der Kapitulation stand Deutschland unter alliierter Besatzung und Kontrolle."
+        },
+        {
+          text: "Die Siegermächte wollten Deutschland möglichst rasch militärisch wieder aufbauen.",
+          correct: false,
+          explanation:
+            "Das Gegenteil war der Fall: Deutschland sollte gerade entmilitarisiert werden."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Berlin",
+        text:
+          "Für viele Menschen in Deutschland steht nicht Geopolitik, sondern das tägliche Überleben im Vordergrund: Nahrung, Wohnraum, Sicherheit und Orientierung."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die Kapitulation bestätigt den Anspruch auf harte Sicherheitsgarantien und Reparationsleistungen, damit von deutschem Boden keine neue Bedrohung ausgeht."
+      }
+    ],
+    misconception: {
+      claim: "War nach dem 8. Mai 1945 sofort klar, wie Deutschland politisch aussehen würde?",
+      clarification:
+        "Nein. Die Kapitulation beendete den Krieg, aber nicht die offenen Fragen zur politischen Zukunft Deutschlands. Gerade zwischen gemeinsamer Verwaltung und beginnender Teilung lag noch ein offener Entwicklungsraum."
+    }
+  },
+  "united-nations": {
+    knowledgeQuestion: {
+      prompt:
+        "Warum war der Sicherheitsrat der UNO von Anfang an zugleich Stärke und Schwäche der Organisation?",
+      options: [
+        {
+          text: "Weil die Grossmächte eingebunden wurden, aber mit ihrem Vetorecht Entscheidungen auch blockieren konnten.",
+          correct: true,
+          explanation:
+            "Die UNO brauchte die Grossmächte, um relevant zu sein. Genau dadurch wurde sie jedoch anfällig für Blockaden, sobald Ost und West gegeneinander arbeiteten."
+        },
+        {
+          text: "Weil dort nur kleine Staaten abstimmen durften.",
+          correct: false,
+          explanation:
+            "Das stimmt nicht. Gerade die Grossmächte nahmen im Sicherheitsrat eine besondere Stellung ein."
+        },
+        {
+          text: "Weil die UNO von Anfang an ausschliesslich für Europa gedacht war.",
+          correct: false,
+          explanation:
+            "Die Vereinten Nationen waren als globale Organisation konzipiert, nicht als rein europäisches Projekt."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die UNO soll eine regelbasierte Ordnung stützen, in der die USA internationalen Einfluss ausüben und gleichzeitig globale Stabilität sichern können."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die UNO ist nützlich, solange sie sowjetische Sicherheitsinteressen nicht einschränkt und keine westliche Mehrheit gegen die UdSSR formt."
+      }
+    ],
+    misconception: {
+      claim: "Konnte die UNO den beginnenden Kalten Krieg einfach verhindern?",
+      clarification:
+        "Nur begrenzt. Die UNO schuf wichtige Verfahren und Normen, war aber auf Zusammenarbeit der Grossmächte angewiesen. Gerade daran fehlte es zunehmend."
+    }
+  },
+  potsdam: {
+    knowledgeQuestion: {
+      prompt:
+        "Welche Aussage zu Potsdam trifft historisch am ehesten zu?",
+      options: [
+        {
+          text: "Die Konferenz bestätigte Grundsätze für Deutschland, machte aber die wachsenden Differenzen der Alliierten deutlich sichtbar.",
+          correct: true,
+          explanation:
+            "Genau das ist zentral: Potsdam war noch Zusammenarbeit, aber schon unter deutlich verschärften Bedingungen."
+        },
+        {
+          text: "In Potsdam wurde die NATO gegründet, um Westeuropa zu schützen.",
+          correct: false,
+          explanation:
+            "Die NATO entstand erst 1949 und gehört in eine spätere Phase der Blockbildung."
+        },
+        {
+          text: "Die Konferenz spielte für die Deutschlandpolitik kaum eine Rolle.",
+          correct: false,
+          explanation:
+            "Potsdam war für die Deutschlandpolitik sehr wichtig, weil dort Grundlinien der Besatzung und Verwaltung konkretisiert wurden."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die USA sehen wirtschaftliche Handlungsfähigkeit als Voraussetzung für Stabilisierung und fürchten, dass unkoordinierte Reparationen Europa zusätzlich destabilisieren."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die Sowjetführung pocht auf Sicherheitsinteressen und auf Ausgleich für die enormen Kriegsverluste durch Reparationen."
+      },
+      {
+        label: "London",
+        text:
+          "Grossbritannien versucht, ein machtpolitisches Gleichgewicht zu bewahren und ein zu starkes Auseinanderdriften Deutschlands zu verhindern."
+      }
+    ],
+    misconception: {
+      claim: "War Potsdam nur eine technische Verwaltungskonferenz ohne grosse politische Bedeutung?",
+      clarification:
+        "Nein. Gerade in Potsdam wurde sichtbar, dass Deutschlandpolitik, Reparationen und Osteuropa bereits Teil eines tieferen Interessenkonflikts waren."
+    }
+  },
+  "atomic-bombs": {
+    knowledgeQuestion: {
+      prompt:
+        "Welche Folge der Atombombenabwürfe war für den frühen Kalten Krieg besonders wichtig?",
+      options: [
+        {
+          text: "Sie machten das atomare Machtgefälle sichtbar und verstärkten den Druck auf die Sowjetunion, ein eigenes Nuklearprogramm voranzutreiben.",
+          correct: true,
+          explanation:
+            "Der Einsatz der Atombomben veränderte die strategische Lage grundlegend. Das amerikanische Nuklearmonopol war politisch hochbedeutsam."
+        },
+        {
+          text: "Sie führten sofort zu einem dauerhaften internationalen Atomwaffenverbot.",
+          correct: false,
+          explanation:
+            "Ein solches Verbot kam nicht zustande. Stattdessen setzte ein nukleares Wettrüsten ein."
+        },
+        {
+          text: "Sie hatten keinen Einfluss auf das Verhältnis zwischen den Siegermächten in Europa.",
+          correct: false,
+          explanation:
+            "Doch, ihr politisches Signal wirkte weit über den Krieg gegen Japan hinaus."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die neue Waffe gilt als Zeichen enormer militärischer Stärke, aber auch als strategische Bürde in einer instabilen Nachkriegsordnung."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Das amerikanische Nuklearmonopol wird als sicherheitspolitische Herausforderung wahrgenommen, die nicht dauerhaft hingenommen werden kann."
+      }
+    ],
+    misconception: {
+      claim: "Begann der Kalte Krieg nur wegen der Atombombe?",
+      clarification:
+        "Nein. Die Atomfrage verschärfte den Konflikt, war aber nur ein Faktor unter mehreren. Machtinteressen, Besatzungspolitik, Wirtschaftsprogramme und Sicherheitsvorstellungen spielten ebenfalls eine zentrale Rolle."
+    }
+  },
+  nuremberg: {
+    knowledgeQuestion: {
+      prompt:
+        "Was machte die Nürnberger Prozesse historisch besonders bedeutsam?",
+      options: [
+        {
+          text: "Sie stärkten die Idee, dass auch politische Führer persönlich für Kriegsverbrechen und Verbrechen gegen die Menschlichkeit verantwortlich gemacht werden können.",
+          correct: true,
+          explanation:
+            "Genau das war neu und prägend: Staatsführung sollte nicht mehr automatisch vor strafrechtlicher Verantwortung schützen."
+        },
+        {
+          text: "Sie führten zur sofortigen Auflösung aller Besatzungszonen in Deutschland.",
+          correct: false,
+          explanation:
+            "Die Prozesse hatten keine solche direkte Folge für die Besatzungsordnung."
+        },
+        {
+          text: "Sie behandelten ausschliesslich wirtschaftliche Fragen des Wiederaufbaus.",
+          correct: false,
+          explanation:
+            "Im Zentrum standen Verbrechen des NS-Regimes und völkerrechtliche Verantwortung, nicht Wirtschaftsplanung."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Berlin",
+        text:
+          "Für viele Deutsche sind die Prozesse zugleich Konfrontation mit NS-Verbrechen, politische Demütigung und Beginn einer neuen rechtlichen Orientierung."
+      },
+      {
+        label: "London",
+        text:
+          "Die Verfahren sollen zeigen, dass Nachkriegsordnung nicht nur Macht, sondern auch Recht und Verantwortung umfasst."
+      }
+    ],
+    misconception: {
+      claim: "Waren die Nürnberger Prozesse nur reine Siegerjustiz und deshalb historisch unbedeutend?",
+      clarification:
+        "Die Kritik an Siegerjustiz existierte, aber sie greift zu kurz. Die Prozesse setzten dennoch wichtige Maßstäbe für individuelles Völkerstrafrecht und internationale Verantwortung."
+    }
+  },
+  "iron-curtain": {
+    knowledgeQuestion: {
+      prompt:
+        "Warum gilt Churchills Fulton-Rede als Einschnitt in der Wahrnehmung des Nachkriegseuropas?",
+      options: [
+        {
+          text: "Weil sie die Entwicklung in Osteuropa öffentlich als grundlegendes Ost-West-Problem deutete.",
+          correct: true,
+          explanation:
+            "Die Rede machte die Spaltung Europas zu einem weithin sichtbaren politischen Deutungsmuster."
+        },
+        {
+          text: "Weil Churchill dort den Marshallplan verkündete.",
+          correct: false,
+          explanation:
+            "Der Marshallplan wurde 1947 von George C. Marshall angekündigt, nicht 1946 von Churchill."
+        },
+        {
+          text: "Weil die Rede direkt die Gründung der UNO rückgängig machte.",
+          correct: false,
+          explanation:
+            "Die UNO blieb bestehen; Churchills Rede veränderte die politische Wahrnehmung, nicht die Existenz internationaler Organisationen."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die Rede bestätigt den Eindruck, dass sowjetischer Einfluss in Osteuropa kein Übergangsphänomen, sondern ein dauerhaftes Strukturproblem sein könnte."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Churchills Worte erscheinen als feindselige öffentliche Frontstellung des Westens und als Versuch, die Sowjetunion politisch einzukreisen."
+      },
+      {
+        label: "London",
+        text:
+          "Die britische Perspektive schwankt zwischen Warnung vor sowjetischer Expansion und Sorge, dass zu scharfe Rhetorik die Lage zusätzlich verhärtet."
+      }
+    ],
+    misconception: {
+      claim: "Hat Churchill mit einer einzigen Rede den Kalten Krieg ausgelöst?",
+      clarification:
+        "Nein. Die Rede war symbolisch wichtig, aber sie schuf den Konflikt nicht allein. Sie machte bestehende Spannungen öffentlich deutlicher sichtbar."
+    }
+  },
+  "truman-doctrine": {
+    knowledgeQuestion: {
+      prompt:
+        "Wofür steht die Truman-Doktrin historisch besonders?",
+      options: [
+        {
+          text: "Für die Bereitschaft der USA, regionale Krisen als Teil eines globalen Systemkonflikts zu behandeln und kommunistischen Einfluss einzudämmen.",
+          correct: true,
+          explanation:
+            "Das ist der Kern des Containment-Gedankens: Aus regionalen Konflikten werden Prüfsteine der globalen Ordnung."
+        },
+        {
+          text: "Für die sofortige militärische Vereinigung Westeuropas unter amerikanischem Kommando.",
+          correct: false,
+          explanation:
+            "So weit reichte die Truman-Doktrin nicht. Sie markierte eine politische Grundlinie, nicht sofort ein fertiges Militärbündnis."
+        },
+        {
+          text: "Für den vollständigen Rückzug der USA aus europäischen Konflikten.",
+          correct: false,
+          explanation:
+            "Die Doktrin bedeutete vielmehr stärkere amerikanische Einmischung in europäische und angrenzende Konflikte."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Griechenland und die Türkei erscheinen als Testfall dafür, ob die USA politische und wirtschaftliche Stabilisierung aktiv absichern müssen."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die Doktrin wirkt wie ein Signal, dass die USA unter dem Vorwand der Freiheit ihren Einflussraum systematisch ausweiten wollen."
+      }
+    ],
+    misconception: {
+      claim: "War die Truman-Doktrin nur eine humanitäre Hilfserklärung?",
+      clarification:
+        "Nein. Sie verband Hilfe mit klarer machtpolitischer Positionierung. Gerade darin lag ihre Wirkung für die frühe Blockbildung."
+    }
+  },
+  "marshall-plan": {
+    knowledgeQuestion: {
+      prompt:
+        "Welche historische Deutung des Marshallplans ist am treffendsten?",
+      options: [
+        {
+          text: "Er war zugleich Wiederaufbauhilfe und ein Instrument westlicher Integration und Einflussnahme.",
+          correct: true,
+          explanation:
+            "Diese Doppelperspektive ist historisch besonders wichtig: wirtschaftliche Hilfe und politische Bindung wirkten zusammen."
+        },
+        {
+          text: "Er richtete sich ausschliesslich an Deutschland und hatte für Europa kaum Bedeutung.",
+          correct: false,
+          explanation:
+            "Der Marshallplan war ein breites europäisches Hilfsprogramm und wirkte weit über Deutschland hinaus."
+        },
+        {
+          text: "Er wurde von der Sowjetunion begeistert angenommen.",
+          correct: false,
+          explanation:
+            "Die Sowjetunion lehnte den Marshallplan ab und zwang auch osteuropäische Staaten zum Verzicht."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Wirtschaftliche Stabilisierung erscheint als Schutz gegen soziale Not, politische Radikalisierung und sowjetischen Einfluss."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Der Marshallplan wird als Versuch gelesen, Europa wirtschaftlich und politisch an die USA zu binden."
+      },
+      {
+        label: "Berlin",
+        text:
+          "Für viele Menschen in den Westzonen zählt vor allem, ob Hilfe den Alltag verbessert, Mangel verringert und Zukunftsperspektiven schafft."
+      }
+    ],
+    misconception: {
+      claim: "War der Marshallplan nur Hilfe oder auch Machtpolitik?",
+      clarification:
+        "Historisch war er beides. Der Marshallplan half beim Wiederaufbau, stärkte aber zugleich die Westintegration und damit den politischen Einfluss der USA."
+    }
+  },
+  "currency-reform": {
+    knowledgeQuestion: {
+      prompt:
+        "Warum war die Währungsreform von 1948 ein Wendepunkt für Deutschland?",
+      options: [
+        {
+          text: "Weil sie wirtschaftliche Stabilisierung in den Westzonen förderte, aber zugleich den Konflikt mit der Sowjetunion verschärfte.",
+          correct: true,
+          explanation:
+            "Die Reform war wirtschaftlich wirksam, politisch jedoch hochbrisant. Gerade diese Doppelwirkung machte sie zum Wendepunkt."
+        },
+        {
+          text: "Weil damit sofort alle vier Besatzungszonen wieder wirtschaftlich vollständig vereinigt wurden.",
+          correct: false,
+          explanation:
+            "Das Gegenteil war der Fall: Die Währungsfrage vertiefte die Trennung der Zonen."
+        },
+        {
+          text: "Weil nach ihr keine Versorgungskrise mehr in Berlin möglich war.",
+          correct: false,
+          explanation:
+            "Kurz darauf kam es gerade wegen der Konfliktverschärfung zur Berlin-Blockade."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die Reform gilt als wirtschaftlich notwendig, um Produktion, Handel und Versorgung endlich wieder funktionsfähig zu machen."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Sie erscheint als eigenmächtiger Schritt zur Abspaltung der Westzonen aus der gemeinsamen Deutschlandpolitik."
+      },
+      {
+        label: "Berlin",
+        text:
+          "Für die Bevölkerung verbinden sich Hoffnungen auf mehr Waren und Stabilität mit der Angst vor weiterer politischer Zuspitzung."
+      }
+    ],
+    misconception: {
+      claim: "War die Währungsreform nur eine technische Geldmaßnahme?",
+      clarification:
+        "Nein. Sie war auch ein politisches Signal. Gerade weil Wirtschaftsordnung und Machtordnung zusammenhingen, wurde die Reform zum Krisenauslöser."
+    }
+  },
+  "berlin-blockade": {
+    knowledgeQuestion: {
+      prompt:
+        "Warum wurde die Berlin-Blockade zu einem Schlüsselmoment des frühen Kalten Krieges?",
+      options: [
+        {
+          text: "Weil sie zeigte, dass Deutschlandpolitik, Versorgung und Prestigefragen der Grossmächte eng miteinander verbunden waren.",
+          correct: true,
+          explanation:
+            "Berlin wurde zum Symbolort des Systemkonflikts, gerade weil lokale Versorgung und globale Machtpolitik zusammenfielen."
+        },
+        {
+          text: "Weil die Blockade sofort einen direkten Krieg zwischen USA und UdSSR auslöste.",
+          correct: false,
+          explanation:
+            "Ein direkter Krieg brach nicht aus. Die Krise blieb gefährlich, wurde aber unterhalb dieser Schwelle bewältigt."
+        },
+        {
+          text: "Weil West-Berlin damals ausserhalb jeder alliierten Verantwortung lag.",
+          correct: false,
+          explanation:
+            "West-Berlin stand unter Verantwortung der Westmächte und war politisch hochbedeutsam."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die Blockade ist eine Glaubwürdigkeitsfrage: Wenn West-Berlin preisgegeben wird, leidet das Vertrauen in amerikanische Schutzversprechen."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Berlin erscheint als Druckpunkt, um westliche Schritte in Deutschland zu korrigieren und den Einfluss der Westmächte zu begrenzen."
+      },
+      {
+        label: "Berlin",
+        text:
+          "Für die Bevölkerung ist die Krise kein abstrakter Systemkonflikt, sondern unmittelbar mit Hunger, Kohlemangel und Zukunftsangst verbunden."
+      }
+    ],
+    misconception: {
+      claim: "War die Berlin-Blockade nur eine lokale Krise um Verkehrswege?",
+      clarification:
+        "Nein. Sie war zugleich eine symbolische Machtprobe zwischen den Blöcken. Gerade deshalb wurde Berlin zum Brennpunkt des frühen Kalten Krieges."
+    }
+  },
+  airlift: {
+    knowledgeQuestion: {
+      prompt:
+        "Was machte die Luftbrücke historisch besonders bedeutsam?",
+      options: [
+        {
+          text: "Sie zeigte, dass die Westmächte West-Berlin versorgen konnten, ohne die Krise direkt militärisch eskalieren zu lassen.",
+          correct: true,
+          explanation:
+            "Das war der entscheidende Punkt: Versorgung, Standhaftigkeit und Vermeidung eines direkten Krieges wurden miteinander verbunden."
+        },
+        {
+          text: "Sie beendete sofort alle Gegensätze zwischen Ost und West.",
+          correct: false,
+          explanation:
+            "Die Luftbrücke löste die Blockkonfrontation nicht auf, sondern stabilisierte nur die westliche Position in Berlin."
+        },
+        {
+          text: "Sie wurde ausschliesslich von privaten Hilfsorganisationen getragen.",
+          correct: false,
+          explanation:
+            "Die Luftbrücke war vor allem eine staatlich organisierte militärisch-logistische Großleistung."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die Luftbrücke verbindet humanitäre Versorgung mit politischer Glaubwürdigkeit: Standhalten ohne offenen Krieg."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die westliche Aktion zeigt, dass Berlin nicht mehr nur Besatzungsfrage, sondern Bühne internationaler Symbolpolitik geworden ist."
+      },
+      {
+        label: "Berlin",
+        text:
+          "Jeder Flug steht für konkrete Versorgung und für das Gefühl, nicht aufgegeben zu werden."
+      }
+    ],
+    misconception: {
+      claim: "War die Luftbrücke vor allem ein Propagandaprojekt?",
+      clarification:
+        "Sie hatte starke symbolische Wirkung, war aber vor allem eine reale logistische Versorgungsleistung. Ohne ihren materiellen Erfolg wäre ihre politische Bedeutung rasch verpufft."
+    }
+  },
+  "frg-gdr": {
+    knowledgeQuestion: {
+      prompt:
+        "Welche Aussage zur Gründung von BRD und DDR ist historisch am treffendsten?",
+      options: [
+        {
+          text: "Die Staatsgründungen verankerten die politische Spaltung Deutschlands institutionell und machten die Blockbildung sichtbar.",
+          correct: true,
+          explanation:
+            "Genau darin liegt ihre historische Schlüsselbedeutung: Deutschland wurde zum zentralen Schauplatz der europäischen Teilung."
+        },
+        {
+          text: "Mit der Gründung beider Staaten endete der Konflikt um Deutschland vollständig.",
+          correct: false,
+          explanation:
+            "Die Deutschlandfrage blieb weiter offen und prägte den Kalten Krieg über Jahrzehnte."
+        },
+        {
+          text: "Die beiden Staaten wurden bereits in Jalta völkerrechtlich fest beschlossen.",
+          correct: false,
+          explanation:
+            "1945 war diese Entwicklung noch nicht beschlossen. Sie entstand aus der Zuspitzung der Jahre 1947 bis 1949."
+        }
+      ]
+    },
+    perspectives: [
+      {
+        label: "Washington",
+        text:
+          "Die Bundesrepublik erscheint als westlich integrierbarer Partner in Europa und als Baustein einer stabilisierten Westordnung."
+      },
+      {
+        label: "Moskau",
+        text:
+          "Die DDR sichert einen eigenen politischen Einflussraum und antwortet auf die institutionelle Verfestigung Westdeutschlands."
+      },
+      {
+        label: "Berlin",
+        text:
+          "Die Teilung wird für viele Menschen zur Alltagserfahrung: politische Systeme, Lebenswege und Zukunftserwartungen driften auseinander."
+      }
+    ],
+    misconception: {
+      claim: "War mit BRD und DDR die Teilung Deutschlands sofort endgültig abgeschlossen?",
+      clarification:
+        "Sie wurde 1949 institutionell sehr stark verfestigt, aber politisch nicht als endgültig gelöst betrachtet. Gerade deshalb blieb die Deutschlandfrage ein Kernproblem des Kalten Krieges."
+    }
+  }
+};
+
+window.GAME_EVENTS = BASE_EVENTS.map((event) => ({
+  ...event,
+  ...EVENT_ENRICHMENTS[event.id]
+}));

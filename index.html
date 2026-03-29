@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1945-1949: Zeitstrahl-Strategiespiel</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="start-screen" id="start-screen">
+        <div class="hero-panel">
+          <p class="eyebrow">Interaktive Geschichtsanwendung für die Sekundarstufe II</p>
+          <h1>1945-1949: Vom Ende des Zweiten Weltkriegs zum beginnenden Kalten Krieg</h1>
+          <p class="intro">
+            Dieses Zeitstrahl-Strategiespiel führt durch die Jahre 1945 bis 1949. Du triffst
+            politische Entscheidungen, reagierst auf historische Dilemmata und beobachtest, wie
+            sich Vertrauen, Versorgung, Stabilität und Konfliktspannung verändern.
+          </p>
+          <div class="hero-highlights">
+            <article>
+              <h2>Didaktischer Fokus</h2>
+              <p>
+                Der Übergang vom gemeinsamen Sieg über das nationalsozialistische Deutschland zur
+                Blockbildung soll als Prozess verständlich werden, nicht nur als Abfolge einzelner
+                Daten.
+              </p>
+            </article>
+            <article>
+              <h2>Spielprinzip</h2>
+              <p>
+                Du durchläufst drei Phasen: Neuordnung, Zerfall der Allianz und Zuspitzung des
+                Konflikts. Jede Entscheidung verändert mehrere historische Spannungsfelder zugleich.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="setup-panel">
+          <div class="setup-head">
+            <h2>Rolle wählen</h2>
+            <p>Wähle eine Perspektive. Die Ausgangslage und Einordnung des Spiels passen sich an.</p>
+          </div>
+
+          <div class="role-grid" id="role-grid"></div>
+
+          <div class="selected-role" id="selected-role-info" aria-live="polite"></div>
+
+          <div class="start-actions">
+            <label class="teacher-toggle">
+              <input type="checkbox" id="teacher-mode-start" />
+              <span>Lehrpersonenmodus aktivieren</span>
+            </label>
+            <button class="primary-button" id="start-game-button" disabled>Spiel starten</button>
+          </div>
+        </div>
+      </section>
+
+      <main class="game-screen hidden" id="game-screen">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Zeitstrahl-Strategiespiel</p>
+            <h2>Europa zwischen Kooperation und Konfrontation</h2>
+          </div>
+          <div class="topbar-meta">
+            <span class="role-badge" id="role-badge"></span>
+            <span class="mode-badge" id="teacher-badge">Lehrpersonenmodus aus</span>
+          </div>
+        </header>
+
+        <section class="status-panel">
+          <div class="status-panel-head">
+            <div>
+              <h3>Spielwerte</h3>
+              <p>Die Werte zeigen, wie sich deine Entscheidungen auf die Nachkriegsordnung auswirken.</p>
+            </div>
+            <div class="header-actions">
+              <button class="secondary-button" id="overview-button">Historische Übersicht</button>
+              <button class="secondary-button" id="glossary-button">Glossar</button>
+              <button class="secondary-button" id="teacher-toggle-button">Lehrpersonenmodus</button>
+              <button class="secondary-button" id="restart-button">Neustart</button>
+            </div>
+          </div>
+          <div class="status-grid" id="status-grid"></div>
+        </section>
+
+        <section class="progress-panel">
+          <div>
+            <p class="progress-label" id="progress-label"></p>
+            <h3 id="current-phase-title"></h3>
+            <p id="phase-description"></p>
+          </div>
+          <div class="progress-visual">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="phase-chips" id="phase-chips"></div>
+          </div>
+        </section>
+
+        <section class="timeline-section">
+          <div class="timeline-section-head">
+            <div>
+              <h3>Interaktiver Zeitstrahl</h3>
+              <p>
+                Öffne das aktuelle Ereignis, triff eine Entscheidung und beobachte, wie sich der
+                Verlauf von 1945 bis 1949 verändert.
+              </p>
+            </div>
+            <button class="primary-button" id="open-current-event-button">Aktuelles Ereignis öffnen</button>
+          </div>
+          <div class="timeline" id="timeline" aria-live="polite"></div>
+        </section>
+
+        <section class="end-screen hidden" id="end-screen"></section>
+      </main>
+    </div>
+
+    <div class="modal-root hidden" id="modal-root" aria-live="polite"></div>
+
+    <script src="data/events.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

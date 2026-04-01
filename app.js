@@ -144,6 +144,7 @@ const state = {
   selectedRole: null,
   teacherMode: false,
   started: false,
+  events: [],
   currentEventIndex: 0,
   stats: { ...BASE_STATS },
   answers: [],
@@ -197,8 +198,12 @@ function getRoleConfig() {
   return ROLE_CONFIG[state.selectedRole];
 }
 
+function getEvents() {
+  return state.events.length ? state.events : window.GAME_EVENTS;
+}
+
 function getCurrentEvent() {
-  return window.GAME_EVENTS[state.currentEventIndex] || null;
+  return getEvents()[state.currentEventIndex] || null;
 }
 
 function getCurrentPhase() {
@@ -206,7 +211,8 @@ function getCurrentPhase() {
   if (currentEvent) {
     return currentEvent.phase;
   }
-  return window.GAME_EVENTS[window.GAME_EVENTS.length - 1].phase;
+  const events = getEvents();
+  return events[events.length - 1].phase;
 }
 
 function getAnsweredEvent(eventId) {
@@ -214,7 +220,7 @@ function getAnsweredEvent(eventId) {
 }
 
 function isGameFinished() {
-  return state.currentEventIndex >= window.GAME_EVENTS.length;
+  return state.currentEventIndex >= getEvents().length;
 }
 
 function getCompletedCount() {
@@ -227,8 +233,79 @@ function applyEffects(effects) {
   });
 }
 
+function shuffleArray(items) {
+  const copy = [...items];
+
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+  }
+
+  return copy;
+}
+
+function createBalancedSlotPool(eventCount, optionCount) {
+  const slotOrder = shuffleArray([...Array(optionCount).keys()]);
+  const baseCount = Math.floor(eventCount / optionCount);
+  const remainder = eventCount % optionCount;
+  const pool = [];
+
+  slotOrder.forEach((slot, slotIndex) => {
+    const occurrences = baseCount + (slotIndex < remainder ? 1 : 0);
+    for (let count = 0; count < occurrences; count += 1) {
+      pool.push(slot);
+    }
+  });
+
+  return shuffleArray(pool);
+}
+
+// Mischt die Wissensfragen pro Spieldurchlauf neu und verteilt korrekte Antworten zugleich fair auf die verfügbaren Positionen.
+function createSessionEvents() {
+  const events = typeof structuredClone === "function"
+    ? structuredClone(window.GAME_EVENTS)
+    : JSON.parse(JSON.stringify(window.GAME_EVENTS));
+  const groupsByOptionCount = new Map();
+
+  events.forEach((event, eventIndex) => {
+    const optionCount = event.knowledgeQuestion.options.length;
+    const group = groupsByOptionCount.get(optionCount) || [];
+    group.push(eventIndex);
+    groupsByOptionCount.set(optionCount, group);
+  });
+
+  groupsByOptionCount.forEach((eventIndices, optionCount) => {
+    const slotPool = createBalancedSlotPool(eventIndices.length, optionCount);
+
+    eventIndices.forEach((eventIndex, groupIndex) => {
+      const event = events[eventIndex];
+      const correctOption = event.knowledgeQuestion.options.find((option) => option.correct);
+      const incorrectOptions = shuffleArray(
+        event.knowledgeQuestion.options.filter((option) => !option.correct)
+      );
+      const arrangedOptions = [];
+      const targetSlot = slotPool[groupIndex];
+      let incorrectIndex = 0;
+
+      for (let slot = 0; slot < optionCount; slot += 1) {
+        if (slot === targetSlot) {
+          arrangedOptions.push(correctOption);
+        } else {
+          arrangedOptions.push(incorrectOptions[incorrectIndex]);
+          incorrectIndex += 1;
+        }
+      }
+
+      event.knowledgeQuestion.options = arrangedOptions;
+    });
+  });
+
+  return events;
+}
+
 function resetProgress() {
   state.started = false;
+  state.events = [];
   state.currentEventIndex = 0;
   state.stats = { ...BASE_STATS };
   state.answers = [];
@@ -297,7 +374,8 @@ function renderStatusGrid() {
 
 function renderProgressPanel() {
   const completed = getCompletedCount();
-  const total = window.GAME_EVENTS.length;
+  const events = getEvents();
+  const total = events.length;
   const phase = getCurrentPhase();
   const phaseInfo = PHASE_INFO[phase];
   const progressPercent = (completed / total) * 100;
@@ -308,7 +386,7 @@ function renderProgressPanel() {
   elements.phaseGoal.textContent = phaseInfo.goal;
   elements.progressFill.style.width = `${progressPercent}%`;
 
-  const phaseNames = [...new Set(window.GAME_EVENTS.map((event) => event.phase))];
+  const phaseNames = [...new Set(events.map((event) => event.phase))];
   elements.phaseChips.innerHTML = phaseNames
     .map(
       (phaseName) => `
@@ -321,7 +399,7 @@ function renderProgressPanel() {
 }
 
 function renderTimeline() {
-  elements.timeline.innerHTML = window.GAME_EVENTS
+  elements.timeline.innerHTML = getEvents()
     .map((event, index) => {
       const answer = getAnsweredEvent(event.id);
       const isCompleted = Boolean(answer);
@@ -425,7 +503,7 @@ function createMisconceptionMarkup(event) {
 }
 
 function getEventStage(eventIndex) {
-  const event = window.GAME_EVENTS[eventIndex];
+  const event = getEvents()[eventIndex];
   if (getAnsweredEvent(event.id)) {
     return "result";
   }
@@ -538,7 +616,7 @@ function buildResultStage(event, answer, isCurrentAnsweredEvent) {
     <div class="modal-actions">
       ${
         isCurrentAnsweredEvent
-          ? `<button class="primary-button" type="button" data-advance-event>${state.currentEventIndex < window.GAME_EVENTS.length - 1 ? "Nächstes Ereignis" : "Zur Auswertung"}</button>`
+          ? `<button class="primary-button" type="button" data-advance-event>${state.currentEventIndex < getEvents().length - 1 ? "Nächstes Ereignis" : "Zur Auswertung"}</button>`
           : `<button class="secondary-button" type="button" data-close-modal>Schliessen</button>`
       }
     </div>
@@ -547,7 +625,7 @@ function buildResultStage(event, answer, isCurrentAnsweredEvent) {
 
 // Öffnet die Ereigniskarte als Lernsequenz aus Dilemma, Wissensfrage und Einordnung.
 function openEventModal(eventIndex) {
-  const event = window.GAME_EVENTS[eventIndex];
+  const event = getEvents()[eventIndex];
   const answer = getAnsweredEvent(event.id);
   const stage = getEventStage(eventIndex);
   const pendingDecision =
@@ -632,7 +710,7 @@ function handleDecisionSelection(eventIndex, optionIndex) {
 }
 
 function handleKnowledgeSelection(eventIndex, knowledgeIndex) {
-  const event = window.GAME_EVENTS[eventIndex];
+  const event = getEvents()[eventIndex];
   const pendingDecision = state.pendingDecision;
 
   if (!pendingDecision || pendingDecision.eventIndex !== eventIndex) {
@@ -670,7 +748,7 @@ function advanceToNextEvent() {
 }
 
 function openOverviewModal() {
-  const cardsMarkup = window.GAME_EVENTS
+  const cardsMarkup = getEvents()
     .map((event, index) => {
       const answer = getAnsweredEvent(event.id);
       const answerText = answer
@@ -734,7 +812,7 @@ function openGlossaryModal() {
 function buildTeacherSummary() {
   return `
     <div class="teacher-grid">
-      ${window.GAME_EVENTS
+      ${getEvents()
         .map((event) => {
           const correctKnowledge = event.knowledgeQuestion.options.find((option) => option.correct);
           return `
@@ -843,13 +921,14 @@ function renderEndScreen() {
   const result = evaluateEnding();
   const interpretationCards = getInterpretationCards();
   const knowledgeScore = state.answers.filter((answer) => answer.knowledgeCorrect).length;
+  const events = getEvents();
 
   elements.endScreen.classList.remove("hidden");
   elements.endScreen.innerHTML = `
     <p class="eyebrow">Endauswertung</p>
     <h3>Dein Profil zur Nachkriegsordnung</h3>
     <p>
-      Das Spiel ist abgeschlossen. Du hast alle ${window.GAME_EVENTS.length} Ereignisse durchlaufen und dabei historische Dilemmata, Wissensfragen und Deutungen des Übergangs vom Kriegsende zur Blockbildung verbunden.
+      Das Spiel ist abgeschlossen. Du hast alle ${events.length} Ereignisse durchlaufen und dabei historische Dilemmata, Wissensfragen und Deutungen des Übergangs vom Kriegsende zur Blockbildung verbunden.
     </p>
     <div class="result-highlight">
       <h4>${result.title}</h4>
@@ -871,7 +950,7 @@ function renderEndScreen() {
     <div class="summary-grid">
       <article class="result-card">
         <h4>Wissensbilanz</h4>
-        <p>Du hast ${knowledgeScore} von ${window.GAME_EVENTS.length} Wissensfragen historisch korrekt beantwortet.</p>
+        <p>Du hast ${knowledgeScore} von ${events.length} Wissensfragen historisch korrekt beantwortet.</p>
         <p>Die Wissensfragen sollten nicht nur Fakten prüfen, sondern deine Entscheidungen mit historischem Sachwissen rückkoppeln.</p>
       </article>
       <article class="result-card">
@@ -948,6 +1027,7 @@ function startGame() {
   state.selectedRole = selectedRoleKey;
   state.teacherMode = elements.teacherModeStart.checked;
   state.started = true;
+  state.events = createSessionEvents();
 
   applyEffects(role.startEffects);
 
